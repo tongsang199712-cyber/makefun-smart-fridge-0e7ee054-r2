@@ -14,11 +14,30 @@ def compose_message() -> str:
     return " ".join((opening, scene, punch))
 
 
+CHAR_LIMIT = 280
+
+
+def check_message(text: str) -> str:
+    if not text.strip():
+        raise SystemExit("fridge message must not be blank")
+    if len(text) > CHAR_LIMIT:
+        raise SystemExit(f"fridge message is {len(text)} chars, over the {CHAR_LIMIT} limit")
+    if text.count(".") != 1:
+        raise SystemExit("fridge message must be exactly one sentence")
+    return text
+
+
 def main() -> None:
+    message = check_message(compose_message())
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as fh:
-        fh.write(compose_message())
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(message)
+    with open(path, encoding="utf-8") as fh:
+        if fh.read() != message:
+            raise SystemExit("written fridge message does not match the composed line")
+    print(f"wrote {len(message)} chars to {path}")
 
 
 if __name__ == "__main__":
